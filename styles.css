@@ -18,6 +18,56 @@ html {
   --snap-slides-mobile-font-size-landscape: 3vw;
 }
 
+html.snap-slides-styling-enabled.snap-slides-appearance-follow .slides-container {
+  --r-background-color: var(--background-primary);
+  --r-main-color: var(--text-normal);
+  --r-heading-color: var(--text-normal);
+  background-color: var(--r-background-color);
+}
+
+html.snap-slides-styling-enabled.snap-slides-appearance-light .slides-container {
+  --r-background-color: #fff;
+  --r-main-color: #222;
+  --r-heading-color: #222;
+  background-color: var(--r-background-color);
+}
+
+html.snap-slides-styling-enabled.snap-slides-appearance-dark .slides-container {
+  --r-background-color: #191919;
+  --r-main-color: #fff;
+  --r-heading-color: #fff;
+  background-color: var(--r-background-color);
+}
+
+html.snap-slides-styling-enabled.snap-slides-appearance-light .slides-container,
+html.snap-slides-styling-enabled.snap-slides-appearance-follow body.theme-light .slides-container {
+  --snap-slides-h1-color: var(--snap-slides-h1-light-color);
+  --snap-slides-h2-color: var(--snap-slides-h2-light-color);
+  --snap-slides-h3-color: var(--snap-slides-h3-light-color);
+  --snap-slides-h4-color: var(--snap-slides-h4-light-color);
+  --snap-slides-h5-color: var(--snap-slides-h5-light-color);
+  --snap-slides-h6-color: var(--snap-slides-h6-light-color);
+}
+
+html.snap-slides-styling-enabled.snap-slides-theme-accent.snap-slides-appearance-light .slides-container,
+html.snap-slides-styling-enabled.snap-slides-theme-accent.snap-slides-appearance-follow body.theme-light .slides-container {
+  --snap-slides-accent-color: color-mix(in srgb, var(--interactive-accent, var(--color-accent, #A2CF80)), #000 45%);
+}
+
+html.snap-slides-styling-enabled.snap-slides-theme-accent.snap-slides-appearance-dark body.theme-light .slides-container {
+  --snap-slides-accent-color: color-mix(in srgb, var(--interactive-accent, var(--color-accent, #A2CF80)), #fff 40%);
+}
+
+html.snap-slides-styling-enabled.snap-slides-appearance-light .slides-close-btn,
+html.snap-slides-styling-enabled.snap-slides-appearance-follow body.theme-light .slides-close-btn {
+  color: #555;
+}
+
+html.snap-slides-styling-enabled.snap-slides-appearance-dark .slides-close-btn,
+html.snap-slides-styling-enabled.snap-slides-appearance-follow body.theme-dark .slides-close-btn {
+  color: #aaa;
+}
+
 html.snap-slides-styling-enabled .reveal {
   font-size: var(--snap-slides-base-font-size);
 }

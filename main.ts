@@ -2,6 +2,7 @@ import { App, ColorComponent, Plugin, PluginSettingTab, Setting, SettingDefiniti
 
 interface SnapSlidesSettings {
   enableStyling: boolean;
+  presentationAppearance: "follow" | "light" | "dark";
   outputFolder: string;
   baseFontSize: string;
   h1FontSize: string;
@@ -27,7 +28,7 @@ type BooleanSettingKey = {
   [Key in keyof SnapSlidesSettings]: SnapSlidesSettings[Key] extends boolean ? Key : never;
 }[keyof SnapSlidesSettings];
 
-type StringSettingKey = Exclude<keyof SnapSlidesSettings, BooleanSettingKey>;
+type StringSettingKey = Exclude<keyof SnapSlidesSettings, BooleanSettingKey | "presentationAppearance">;
 
 const BOOLEAN_SETTING_KEYS: ReadonlySet<string> = new Set([
   "enableStyling",
@@ -87,6 +88,7 @@ function getObsidianAccentColor(): string {
 
 const DEFAULT_SETTINGS: SnapSlidesSettings = {
   enableStyling: true,
+  presentationAppearance: "follow",
   outputFolder: "",
   baseFontSize: "1.6em",
   h1FontSize: "2em",
@@ -126,9 +128,19 @@ function updateCssSettings(settings: SnapSlidesSettings) {
     "--snap-slides-padding": settings.slidePadding,
     "--snap-slides-heading-margin-top": settings.headingMarginTop,
     "--snap-slides-mobile-font-size-portrait": settings.mobileFontSizeVertical,
-    "--snap-slides-mobile-font-size-landscape": settings.mobileFontSizeHorizontal
+    "--snap-slides-mobile-font-size-landscape": settings.mobileFontSizeHorizontal,
+    "--snap-slides-h1-light-color": settings.h1Color.toUpperCase() === DEFAULT_SETTINGS.h1Color ? "#376c16" : settings.h1Color,
+    "--snap-slides-h2-light-color": settings.h2Color.toUpperCase() === DEFAULT_SETTINGS.h2Color ? "#806600" : settings.h2Color,
+    "--snap-slides-h3-light-color": settings.h3Color.toUpperCase() === DEFAULT_SETTINGS.h3Color ? "#9a4500" : settings.h3Color,
+    "--snap-slides-h4-light-color": settings.h4Color.toUpperCase() === DEFAULT_SETTINGS.h4Color ? "#005db8" : settings.h4Color,
+    "--snap-slides-h5-light-color": settings.h5Color.toUpperCase() === DEFAULT_SETTINGS.h5Color ? "#842697" : settings.h5Color,
+    "--snap-slides-h6-light-color": settings.h6Color.toUpperCase() === DEFAULT_SETTINGS.h6Color ? "#a91660" : settings.h6Color
   });
   document.documentElement.toggleClass("snap-slides-styling-enabled", settings.enableStyling);
+  for (const appearance of ["follow", "light", "dark"] as const) {
+    document.documentElement.toggleClass(`snap-slides-appearance-${appearance}`, settings.presentationAppearance === appearance);
+  }
+  document.documentElement.toggleClass("snap-slides-theme-accent", !settings.accentColor);
   document.documentElement.toggleClass("snap-slides-mobile-enabled", settings.enableMobileStyling);
   document.documentElement.toggleClass("snap-slides-scrollable", settings.scrollableSlides);
   document.documentElement.toggleClass("snap-slides-mobile-scrollable", settings.mobileScrollableSlides);
@@ -140,6 +152,10 @@ function clearCssSettings() {
   document.body.style.removeProperty("--snap-slides-accent-color");
   root.removeClasses([
     "snap-slides-styling-enabled",
+    "snap-slides-appearance-follow",
+    "snap-slides-appearance-light",
+    "snap-slides-appearance-dark",
+    "snap-slides-theme-accent",
     "snap-slides-mobile-enabled",
     "snap-slides-scrollable",
     "snap-slides-mobile-scrollable",
@@ -153,6 +169,12 @@ function clearCssSettings() {
     "--snap-slides-h4-color",
     "--snap-slides-h5-color",
     "--snap-slides-h6-color",
+    "--snap-slides-h1-light-color",
+    "--snap-slides-h2-light-color",
+    "--snap-slides-h3-light-color",
+    "--snap-slides-h4-light-color",
+    "--snap-slides-h5-light-color",
+    "--snap-slides-h6-light-color",
     "--snap-slides-base-font-size",
     "--snap-slides-h1-font-size",
     "--snap-slides-h2-font-size",
@@ -242,6 +264,15 @@ export default class SnapSlidesPlugin extends Plugin {
       typeof savedData === "object" && savedData !== null && !Array.isArray(savedData)
         ? { ...(savedData as Partial<SnapSlidesSettings>) }
         : {};
+    const migrateAppearance =
+      typeof savedData === "object" && savedData !== null && !Array.isArray(savedData) &&
+      savedSettings.presentationAppearance === undefined;
+    if (migrateAppearance) {
+      savedSettings.presentationAppearance = "dark";
+    }
+    if (!["follow", "light", "dark"].includes(savedSettings.presentationAppearance ?? "follow")) {
+      savedSettings.presentationAppearance = "dark";
+    }
     const migrateLegacyAccent =
       typeof savedSettings.accentColor === "string" &&
       savedSettings.accentColor.toUpperCase() === DEFAULT_ACCENT_COLOR;
@@ -249,7 +280,7 @@ export default class SnapSlidesPlugin extends Plugin {
       savedSettings.accentColor = "";
     }
     this.settings = { ...DEFAULT_SETTINGS, ...savedSettings };
-    if (migrateLegacyAccent) {
+    if (migrateLegacyAccent || migrateAppearance) {
       await this.saveData(this.settings);
     }
   }
@@ -364,6 +395,12 @@ class SnapSlidesSettingTab extends PluginSettingTab {
         }
       },
       {
+        name: "Presentation appearance",
+        desc: "Follow Obsidian's light or dark mode, or choose a fixed appearance.",
+        visible: stylingVisible,
+        render: setting => this.renderAppearanceSetting(setting)
+      },
+      {
         name: "Accent color",
         desc: "Defaults to Obsidian's accent color. Choose a color to override it.",
         visible: stylingVisible,
@@ -441,6 +478,20 @@ class SnapSlidesSettingTab extends PluginSettingTab {
         ]
       }
     ];
+  }
+
+  private renderAppearanceSetting(setting: Setting): void {
+    setting.addDropdown(dropdown =>
+      dropdown
+        .addOptions({ follow: "Follow Obsidian", light: "Light", dark: "Dark" })
+        .setValue(this.plugin.settings.presentationAppearance)
+        .onChange(async value => {
+          if (value === "follow" || value === "light" || value === "dark") {
+            this.plugin.settings.presentationAppearance = value;
+            await this.plugin.saveSettings();
+          }
+        })
+    );
   }
 
   private renderAccentColorSetting(setting: Setting): void {
@@ -598,6 +649,10 @@ class SnapSlidesSettingTab extends PluginSettingTab {
 
       // --- Colors Subsection ---
       new Setting(containerEl).setName("Colors").setHeading();
+      const appearanceSetting = new Setting(containerEl)
+        .setName("Presentation appearance")
+        .setDesc("Follow Obsidian's light or dark mode, or choose a fixed appearance.");
+      this.renderAppearanceSetting(appearanceSetting);
       const accentColorSetting = new Setting(containerEl)
         .setName("Accent color")
         .setDesc("Defaults to Obsidian's accent color. Choose a color to override it.");

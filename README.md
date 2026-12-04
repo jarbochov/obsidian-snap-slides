@@ -46,9 +46,10 @@ The defaults are ready to use; customization is optional.
 ## Settings
 
 - **Enable styling** to toggle appearance changes independently of scrolling and mobile behavior.
+- **Presentation appearance** to follow Obsidian's light/dark mode or always use light or dark slides. Existing saved settings retain dark slides until changed.
 - **Scrollable slides** to allow desktop slides to scroll when content overflows.
 - **Output folder** to choose where generated copies are saved (the vault root by default).
-- **Font sizes, slide padding, heading margin, and colors** to adjust presentation appearance. The accent color follows Obsidian's theme by default, can be overridden, and can be reset to the theme color.
+- **Font sizes, slide padding, heading margin, and colors** to adjust presentation appearance. The accent color follows Obsidian's theme by default, can be overridden, and can be reset to the theme color. Default heading colors and the theme accent are darkened on light slides; custom colors are preserved and may need adjustment for contrast.
 - **Mobile options** for portrait/landscape font sizes, scrolling, vertical centering, and styling.
 
 ## Notes and limitations
